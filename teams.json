@@ -1,0 +1,49 @@
+{
+  "teams": [
+    {
+      "id": "red-bull",
+      "name": "Oracle Red Bull Racing",
+      "shortName": "RED BULL",
+      "driver": "Max",
+      "color": "#1c3e7d",
+      "specs": { "topSpeed": 97, "acceleration": 99, "handling": 100, "braking": 98, "durability": 96 },
+      "car": "./red_bull.png"
+    },
+    {
+      "id": "ferrari",
+      "name": "Scuderia Ferrari",
+      "shortName": "FERRARI",
+      "driver": "Charles",
+      "color": "#e32736",
+      "specs": { "topSpeed": 100, "acceleration": 100, "handling": 96, "braking": 99, "durability": 94 },
+      "car": "./ferrari.png"
+    },
+    {
+      "id": "mercedes",
+      "name": "Mercedes-AMG Petronas",
+      "shortName": "MERCEDES",
+      "driver": "George",
+      "color": "#10c8b4",
+      "specs": { "topSpeed": 96, "acceleration": 97, "handling": 99, "braking": 100, "durability": 99 },
+      "car": "./mercedes.png"
+    },
+    {
+      "id": "mclaren",
+      "name": "McLaren Racing",
+      "shortName": "McLAREN",
+      "driver": "Lando",
+      "color": "#ff8b20",
+      "specs": { "topSpeed": 98, "acceleration": 98, "handling": 100, "braking": 97, "durability": 97 },
+      "car": "./mclaren.png"
+    },
+    {
+      "id": "aston-martin",
+      "name": "Aston Martin Aramco",
+      "shortName": "ASTON MARTIN",
+      "driver": "Fernando",
+      "color": "#087d69",
+      "specs": { "topSpeed": 95, "acceleration": 96, "handling": 97, "braking": 98, "durability": 100 },
+      "car": "./aston_martin.png"
+    }
+  ]
+}

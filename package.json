@@ -1,0 +1,6 @@
+{
+  "name": "formula-racing-game",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A browser-based Formula racing game with qualifying, AI rivals, pit stops, and race control."
+}
