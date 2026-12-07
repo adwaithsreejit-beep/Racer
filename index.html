@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b10">
+  <title>APEX GRID — World Circuit Racing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --paper: #eff3f5;
+      --red: #ff3b35;
+      --panel: rgba(8, 12, 17, .78);
+      --line: rgba(255,255,255,.16);
+      font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #080b10; }
+    body { color: var(--paper); }
+    button { font: inherit; }
+    #scene { position: fixed; inset: 0; display: block; width: 100%; height: 100%; }
+    .vignette { position: fixed; inset: 0; pointer-events: none; background: linear-gradient(180deg,rgba(5,8,13,.4),transparent 25%,transparent 65%,rgba(5,8,13,.55)),radial-gradient(ellipse at center,transparent 42%,rgba(2,4,8,.35) 100%); }
+    .grain { position: fixed; inset: 0; pointer-events: none; opacity: .11; mix-blend-mode: soft-light; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.84' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.34'/%3E%3C/svg%3E"); }
+    .topbar { position: fixed; z-index: 3; left: 0; right: 0; top: 0; min-height: 76px; display: flex; align-items: center; justify-content: space-between; padding: 18px 4.3vw; border-bottom: 1px solid rgba(255,255,255,.12); background: linear-gradient(180deg,rgba(5,8,13,.66),transparent); }
+    .brand { display: flex; align-items: center; gap: 12px; letter-spacing: .16em; font-weight: 800; font-size: 19px; }
+    .brand-mark { width: 24px; height: 24px; display: grid; place-items: center; color: white; background: var(--red); clip-path: polygon(0 0,100% 0,70% 100%,0 100%); font-size: 13px; }
+    .brand small { display: block; margin-top: 2px; color: #a4adb5; font: 9px "DM Mono", monospace; letter-spacing: .25em; }
+    .top-status { display: flex; align-items: center; gap: 22px; color: #c0c8ce; font: 10px "DM Mono", monospace; letter-spacing: .12em; }
+    .live-dot { display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: #7adea4; box-shadow: 0 0 10px #7adea4; }
+    .screen { position: fixed; z-index: 2; inset: 0; display: flex; align-items: flex-start; overflow-y: auto; pointer-events: none; }
+    .intro { width: min(560px, 90vw); margin: 76px 0 34px 6vw; padding-top: 24px; pointer-events: auto; }
+    .eyebrow { display: flex; align-items: center; gap: 10px; color: #e2a29c; font: 10px "DM Mono", monospace; letter-spacing: .22em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 26px; height: 1px; background: var(--red); }
+    h1 { margin: 10px 0 4px; max-width: 600px; font-size: clamp(52px, 8.5vw, 104px); line-height: .76; letter-spacing: -.025em; font-weight: 900; text-transform: uppercase; }
+    h1 span { color: var(--red); }
+    .subtitle { margin: 12px 0 18px; max-width: 410px; color: #c2c9ce; font-size: 15px; line-height: 1.35; }
+    .event { display: flex; gap: 27px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); max-width: 460px; }
+    .event-item { min-width: 74px; }
+    .event-item label { display: block; margin-bottom: 4px; color: #8b969f; font: 9px "DM Mono", monospace; letter-spacing: .15em; }
+    .event-item strong { font-size: 15px; font-weight: 600; letter-spacing: .04em; }
+    .start-row { display: flex; align-items: center; gap: 18px; margin-top: 16px; }
+    .session-select { margin-top: 8px; padding: 10px 12px; border: 1px solid rgba(255,255,255,.26); border-radius: 0; color: white; background: rgba(8,12,17,.88); font: 10px "DM Mono", monospace; letter-spacing: .06em; width: 100%; max-width: 460px; }
+    .setup-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; max-width: 460px; }
+    .setup-control { display: grid; gap: 4px; color: #a9b3ba; font: 8px "DM Mono", monospace; letter-spacing: .12em; flex: 1; min-width: 120px; }
+    .setup-control select, .setup-control input[type="text"] { width: 100%; padding: 8px 10px; border: 1px solid rgba(255,255,255,.2); color: white; background: rgba(8,12,17,.9); font: 9px "DM Mono", monospace; }
+    .setup-control input[type="color"] { width: 100%; height: 28px; border: 1px solid rgba(255,255,255,.2); background: transparent; cursor: pointer; }
+    .range-control { display: flex; align-items: center; gap: 10px; }
+    .range-control input { width: 100%; min-width: 0; accent-color: var(--red); cursor: pointer; }
+    .range-control output { min-width: 28px; color: white; text-align: right; font: 10px "DM Mono", monospace; }
+    .start-button { border: 0; cursor: pointer; display: flex; align-items: center; gap: 24px; padding: 14px 20px; color: white; background: var(--red); font-size: 16px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; transition: background .2s, transform .2s; }
+    .start-button:hover { background: #ff514b; transform: translateY(-2px); }
+    .start-button span { font-size: 20px; font-weight: 400; }
+    .hint { color: #9da6ad; font: 10px "DM Mono", monospace; letter-spacing: .06em; line-height: 1.6; }
+    .hint b { color: #f0f3f5; font-weight: 500; }
+    .leaderboard-card { margin-top: 14px; max-width: 460px; padding: 10px 14px; background: rgba(8,12,17,.88); border: 1px solid rgba(255,255,255,.16); }
+    .leaderboard-card label { display: block; color: #acb7bd; font: 9px "DM Mono", monospace; letter-spacing: .16em; margin-bottom: 6px; }
+    .leaderboard-list { list-style: none; margin: 0; padding: 0; font: 10px "DM Mono", monospace; color: #f0f3f5; display: grid; gap: 4px; }
+    .multiplayer-card { margin-top: 14px; max-width: 460px; padding: 12px 14px; border: 1px solid rgba(255,255,255,.2); background: rgba(8,12,17,.92); }
+    .multiplayer-card > label { display: block; margin-bottom: 8px; color: #d3dade; font: 9px "DM Mono",monospace; letter-spacing: .14em; }
+    .lobby-fields, .lobby-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .lobby-fields input { min-width: 0; flex: 1; padding: 9px 10px; border: 1px solid rgba(255,255,255,.2); color: white; background: rgba(4,7,10,.88); font: 10px "DM Mono",monospace; }
+    .lobby-fields #roomCodeInput { max-width: 118px; text-transform: uppercase; }
+    .lobby-actions { margin-top: 9px; }
+    .lobby-actions button { min-height: 34px; padding: 7px 10px; border: 1px solid rgba(255,255,255,.24); color: white; background: rgba(255,255,255,.06); font: 9px "DM Mono",monospace; letter-spacing: .06em; cursor: pointer; }
+    .lobby-actions button.primary { border-color: var(--red); background: var(--red); font-weight: 700; }
+    .lobby-actions button:disabled { opacity: .42; cursor: not-allowed; }
+    .room-code { margin-top: 9px; color: #7adea4; font: 18px "DM Mono",monospace; letter-spacing: .28em; }
+    .room-code-row { display: flex; align-items: center; gap: 10px; }
+    .lobby-status, .lobby-players { margin: 8px 0 0; color: #aeb8bf; font: 9px/1.5 "DM Mono",monospace; }
+    .lobby-status.error { color: #ff8a80; }
+    .host-only-note { color: #e7bc70; }
+    .footer-note { position: fixed; z-index: 3; bottom: 5px; left: 4.3vw; right: 4.3vw; display: flex; justify-content: space-between; color: #a0a9af; font: 9px "DM Mono", monospace; letter-spacing: .12em; }
+    .race-ui { position: fixed; z-index: 2; inset: 0; display: none; pointer-events: none; }
+    .race-ui.active { display: block; }
+    .race-header { position: absolute; top: 94px; left: 4.3vw; right: 4.3vw; display: flex; justify-content: space-between; align-items: flex-start; }
+    .race-meta { padding: 10px 14px; border-left: 2px solid var(--red); background: var(--panel); backdrop-filter: blur(7px); }
+    .race-meta b { display: block; font-size: 20px; letter-spacing: .08em; }
+    .race-meta span { color: #a9b1b8; font: 9px "DM Mono", monospace; letter-spacing: .13em; }
+    .race-position { text-align: right; padding: 5px 13px; background: var(--panel); }
+    .race-position strong { font-size: 29px; line-height: 1; }
+    .race-position small { display: block; color: #b7c0c6; font: 9px "DM Mono", monospace; letter-spacing: .16em; }
+    .race-position .opponent-status { margin-top: 5px; color: #7adea4; }
+    .map-card { position: absolute; top: 158px; right: 4.3vw; width: 190px; padding: 10px 12px 8px; background: var(--panel); border: 1px solid rgba(255,255,255,.1); }
+    .map-card label { display: block; margin-bottom: 4px; color: #acb7bd; font: 9px "DM Mono", monospace; letter-spacing: .16em; }
+    #minimap { width: 100%; height: 103px; }
+    .lap-panel { position: absolute; top: 158px; left: 4.3vw; padding: 10px 13px; background: var(--panel); }
+    .lap-panel label { display: block; color: #a8b2b9; font: 9px "DM Mono", monospace; letter-spacing: .14em; }
+    .lap-panel strong { display: block; margin-top: 3px; font: 18px "DM Mono", monospace; }
+    .countdown { position: absolute; top: 40%; left: 50%; transform: translate(-50%,-50%); color: white; text-shadow: 0 0 26px rgba(255,59,53,.75); font-size: clamp(80px, 16vw, 190px); line-height: .8; font-weight: 900; }
+    .bottom-hud { position: absolute; left: 50%; bottom: 4.1vh; transform: translateX(-50%); width: min(570px, 90vw); padding: 12px 20px 14px; display: grid; grid-template-columns: 1fr 1.45fr 1fr; align-items: end; gap: 17px; background: linear-gradient(180deg,rgba(5,8,12,.68),rgba(5,8,12,.92)); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(9px); clip-path: polygon(3% 0,97% 0,100% 100%,0 100%); }
+    .metric label { display: block; margin-bottom: 2px; color: #a0aab1; font: 8px "DM Mono", monospace; letter-spacing: .16em; }
+    .speed { text-align: center; white-space: nowrap; }
+    .speed strong { font: 54px/.85 "DM Mono", monospace; letter-spacing: -.1em; }
+    .speed span { margin-left: 7px; color: #bfc7cc; font: 10px "DM Mono", monospace; }
+    .gear { color: var(--red); font: 39px/.9 "DM Mono", monospace; }
+    .gear label { color: #a0aab1; }
+    .rpm-wrap { height: 5px; margin-top: 9px; background: rgba(255,255,255,.16); }
+    .rpm-fill { width: 0; height: 100%; background: linear-gradient(90deg,#efce56,#ff8a45,#ff3b35); transition: width .1s; }
+    .telemetry { text-align: right; }
+    .telemetry strong { font: 16px "DM Mono", monospace; }
+    .telemetry strong span { font-size: 9px; }
+    .telemetry small { display: block; margin-top: 4px; color: #a0aab1; font: 8px "DM Mono", monospace; }
+    .race-help { position: absolute; bottom: 4.5vh; left: 4.3vw; color: #c4cbd0; font: 9px "DM Mono", monospace; line-height: 1.8; letter-spacing: .04em; }
+    .race-help b { color: white; font-weight: 500; }
+    .flag { position: absolute; right: 4.3vw; bottom: 4.7vh; color: #d3dade; font: 9px "DM Mono", monospace; text-align: right; }
+    .flag strong { display: block; margin-bottom: 3px; color: #7adea4; letter-spacing: .17em; }
+    .pit-status { position: absolute; top: 158px; left: 4.3vw; transform: translateY(122px); color: #d9e3e7; font: 9px "DM Mono", monospace; letter-spacing: .06em; }
+    .pit-tyre-select { position: absolute; top: 158px; left: 4.3vw; transform: translateY(145px); display: flex; align-items: center; gap: 7px; color: #acb7bd; font: 8px "DM Mono", monospace; letter-spacing: .08em; pointer-events: auto; }
+    .pit-tyre-select select { padding: 5px 7px; border: 1px solid rgba(255,255,255,.2); color: white; background: rgba(8,12,17,.9); font: 8px "DM Mono", monospace; }
+    .racing-line-control { position: absolute; top: 158px; right: 4.3vw; transform: translateY(122px); display: flex; align-items: center; gap: 7px; color: #acb7bd; font: 8px "DM Mono", monospace; letter-spacing: .08em; pointer-events: auto; }
+    .racing-line-control select { padding: 5px 7px; border: 1px solid rgba(255,255,255,.2); color: white; background: rgba(8,12,17,.9); font: 8px "DM Mono", monospace; }
+    .racing-line-status, .safety-car-status { position: absolute; right: 4.3vw; color: #d9e3e7; font: 9px "DM Mono", monospace; letter-spacing: .06em; text-align: right; }
+    .racing-line-status { top: 286px; }
+    .safety-car-status { top: 132px; color: #acb7bd; }
+    .safety-car-status.active { color: #f2c94c; }
+    .pit-prompt { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); padding: 13px 18px; border: 1px solid rgba(255,255,255,.26); background: rgba(8,12,17,.88); color: white; font: 11px "DM Mono", monospace; letter-spacing: .13em; }
+    .pit-prompt.show { display: block; }
+    .collision-notice { display: none; position: absolute; top: 47%; left: 50%; transform: translate(-50%,-50%); padding: 12px 18px; border-left: 3px solid var(--red); background: rgba(8,12,17,.9); color: white; font: 11px "DM Mono", monospace; letter-spacing: .12em; }
+    .collision-notice.show { display: block; animation: impact .22s ease-out; }
+    @keyframes impact { from { transform: translate(-50%,-50%) scale(1.12); } to { transform: translate(-50%,-50%) scale(1); } }
+    .camera-label { position: absolute; top: 80px; left: 50%; transform: translateX(-50%); padding: 7px 10px; background: var(--panel); color: #c4cdd2; font: 8px "DM Mono", monospace; letter-spacing: .12em; }
+    .pause-indicator { display: none; position: absolute; inset: 0; place-items: center; background: rgba(4,7,10,.5); font-size: 53px; font-weight: 900; letter-spacing: .12em; }
+    .pause-indicator.show { display: grid; }
+    .hidden { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .cockpit-view .race-header, .cockpit-view .map-card { opacity: .55; }
+    .podium-overlay { display: none; position: fixed; z-index: 8; inset: 0; align-items: center; justify-content: center; overflow: hidden; background: rgba(4,7,10,.78); backdrop-filter: blur(7px); }
+    .podium-overlay.show { display: flex; }
+    .podium-card { position: relative; z-index: 1; width: min(620px,90vw); padding: 30px 24px 34px; border: 1px solid rgba(255,255,255,.18); background: linear-gradient(145deg,rgba(18,25,31,.97),rgba(7,11,15,.97)); text-align: center; animation: podium-arrive .6s cubic-bezier(.16,1,.3,1) both; }
+    .podium-card p { margin: 0; color: #7adea4; font: 10px "DM Mono",monospace; letter-spacing: .22em; }
+    .podium-card h2 { margin: 9px 0 25px; font-size: clamp(30px,7vw,58px); line-height: .9; letter-spacing: .04em; }
+    .podium-stage { height: 190px; display: flex; align-items: end; justify-content: center; gap: 8px; }
+    .podium-step { width: min(29%,150px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border-top: 3px solid rgba(255,255,255,.4); color: #f0eee7; font: 9px "DM Mono",monospace; letter-spacing: .1em; }
+    .podium-step b { font: 700 36px "DM Mono",monospace; }
+    .podium-step.second { height: 100px; background: linear-gradient(#858e93,#373f43); animation: podium-rise .65s .25s both; }
+    .podium-step.winner { height: 148px; background: linear-gradient(#d7b850,#695525); border-color: #f4d66e; animation: podium-rise .8s .08s both; }
+    .podium-step.third { height: 74px; background: linear-gradient(#a86645,#49372e); animation: podium-rise .55s .4s both; }
+    .podium-crowd { height: 50px; display: flex; align-items: end; justify-content: center; gap: clamp(5px,1.4vw,14px); margin: 0 auto -2px; }
+    .podium-person { position: relative; width: 14px; height: 25px; border-radius: 7px 7px 2px 2px; background: var(--shirt); transform-origin: 50% 100%; animation: crowd-cheer 1.15s var(--delay) ease-in-out infinite alternate; }
+    .podium-person::before { content: ""; position: absolute; top: -11px; left: 3px; width: 9px; height: 9px; border-radius: 50%; background: #d7ad88; }
+    .podium-person::after { content: ""; position: absolute; top: 2px; left: -7px; width: 28px; height: 3px; border-radius: 4px; background: var(--shirt); transform: rotate(-24deg); }
+    .podium-person:nth-child(3n) { height: 30px; }
+    .podium-person:nth-child(4n) { height: 21px; }
+    .podium-person:nth-child(2n)::after { transform: rotate(24deg); }
+    @keyframes crowd-cheer { from { transform: rotate(-4deg) translateY(0); } to { transform: rotate(5deg) translateY(-3px); } }
+    .podium-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .podium-confetti i { position: absolute; top: -12px; left: var(--x); width: 7px; height: 11px; background: var(--color); opacity: 0; animation: confetti-fall 3.2s var(--delay) ease-in infinite; }
+    @keyframes podium-arrive { from { opacity: 0; transform: translateY(24px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes podium-rise { from { transform: translateY(70px); opacity: .25; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes confetti-fall { 0% { opacity: 0; transform: translateY(-10px) rotate(0); } 12% { opacity: 1; } 100% { opacity: 0; transform: translateY(110vh) rotate(var(--spin)); } }
+    @media (max-width: 640px) {
+      .topbar { min-height: 64px; padding: 12px 16px; }
+      .top-status { gap: 8px; font-size: 8px; }
+      .top-status span:last-child { display: none; }
+      .screen { width: 100%; }
+      .intro { width: calc(100vw - 32px); margin: 68px 16px 30px; }
+      .event { gap: 10px; justify-content: space-between; flex-wrap: wrap; }
+      .event-item { min-width: 0; }
+      .event-item strong { font-size: 12px; }
+      .start-row { align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+      .hint { flex: 1; }
+      .setup-row { flex-wrap: wrap; }
+      .setup-control { min-width: calc(50% - 5px); }
+      .footer-note { display: none; }
+      .race-header { top: 72px; left: 12px; right: 12px; }
+      .race-meta { max-width: calc(100vw - 112px); padding: 7px 9px; }
+      .race-meta b { font-size: 13px; }
+      .race-meta span { font-size: 7px; letter-spacing: .06em; }
+      .race-position { padding: 4px 8px; }
+      .race-position strong { font-size: 22px; }
+      .camera-label { top: 65px; font-size: 7px; }
+      .lap-panel { top: 140px; left: 12px; padding: 7px 9px; }
+      .lap-panel strong { font-size: 15px; }
+      .map-card { top: 140px; right: 12px; width: 126px; padding: 6px; }
+      #minimap { height: 70px; }
+      .pit-status { top: 237px; left: 12px; transform: none; font-size: 7px; }
+      .pit-tyre-select { top: 256px; left: 12px; transform: none; font-size: 7px; }
+      .racing-line-control { top: 237px; right: 12px; transform: none; font-size: 7px; }
+      .racing-line-status { top: 262px; right: 12px; font-size: 7px; }
+      .safety-car-status { top: 118px; right: 12px; font-size: 7px; }
+      .bottom-hud { bottom: 10px; width: calc(100vw - 24px); padding: 8px; grid-template-columns: 42px minmax(0,1fr) 92px; gap: 8px; clip-path: none; }
+      .gear { font-size: 30px; }
+      .gear label, .metric label, .telemetry label { font-size: 7px; }
+      .speed strong { font-size: clamp(32px, 10vw, 44px); }
+      .speed span { margin-left: 4px; font-size: 8px; }
+      .rpm-wrap { margin-top: 5px; }
+      .telemetry { min-width: 0; }
+      .telemetry strong { font-size: 11px; }
+      .telemetry small { margin-top: 2px; overflow: hidden; font-size: 6px; text-overflow: ellipsis; white-space: nowrap; }
+      #tyreTemperature, #fuelStatus { display: none; }
+      .race-help, .flag { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene" aria-label="Three-dimensional formula racing on selectable world circuits"></canvas>
+  <div class="vignette"></div>
+  <div class="grain"></div>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">A</div><div>APEX GRID<small>FORMULA RACING</small></div></div>
+    <div class="top-status"><span><i class="live-dot"></i>SIMULATION READY</span><span id="trackStatus">STREET CIRCUIT · MONACO</span></div>
+  </header>
+
+  <main id="intro" class="screen">
+    <section class="intro">
+      <div class="eyebrow">A street circuit with no room to spare</div>
+      <h1>Own the<br><span>apex.</span></h1>
+      <p class="subtitle">Race from Monaco's floodlit tunnel to the forests of Suzuka and the high-speed sweepers of Silverstone.</p>
+      <div class="event">
+        <div class="event-item"><label>CIRCUIT</label><strong id="circuitName">MONACO STREET CIRCUIT</strong></div>
+        <div class="event-item"><label>CONDITIONS</label><strong id="conditions">SUNRISE · 22°C</strong></div>
+        <div class="event-item"><label>SESSION</label><strong id="sessionSummary">3 LAPS</strong></div>
+      </div>
+      <div class="start-row">
+        <button id="start" class="start-button">Start race <span>↗</span></button>
+        <div class="hint"><b>W</b> accelerate · <b>S</b> brake/reverse<br><b>A/D</b> steer · <b>C</b> cockpit · <b>I</b> pit · <b>M</b> overtake<br>Pit lane: marked road on the left-side pit straight.</div>
+      </div>
+      <label class="sr-only" for="circuitSelect">World circuit</label>
+      <select id="circuitSelect" class="session-select" aria-label="Choose a world circuit">
+        <option value="monaco">Monaco · Monte Carlo, Monaco</option>
+        <option value="silverstone">Silverstone · United Kingdom</option>
+        <option value="monza">Monza · Italy</option>
+        <option value="suzuka">Suzuka · Japan</option>
+        <option value="singapore">Marina Bay · Singapore</option>
+        <option value="spa">Spa-Francorchamps · Belgium</option>
+        <option value="nurburgring">Nürburgring · Green Hell, Germany</option>
+      </select>
+      <label class="sr-only" for="sessionMode">Race session</label>
+      <select id="sessionMode" class="session-select" aria-label="Choose race session">
+        <option value="race">Grand Prix · 3 Laps</option>
+        <option value="race-5">Grand Prix · 5 Laps</option>
+        <option value="race-10">Grand Prix · 10 Laps</option>
+        <option value="race-20">Grand Prix · 20 Laps</option>
+        <option value="sprint">Sprint qualifying · SQ1 / SQ2 / SQ3</option>
+        <option value="time-trial">Time trial · 1 lap</option>
+      </select>
+      <div class="setup-row">
+        <label class="setup-control">WEATHER / TIME
+          <select id="weatherSelect" aria-label="Choose weather and time">
+            <option value="auto">Local forecast · changing weather</option>
+            <option value="sunrise">Sunrise · golden hour</option>
+            <option value="clear">Clear · dry midday</option>
+            <option value="overcast">Overcast · cool and cloudy</option>
+            <option value="drizzle">Light rain · intermediate conditions</option>
+            <option value="rain">Heavy rain · wet tyres recommended</option>
+            <option value="storm">Thunderstorm · extreme wet</option>
+          </select>
+        </label>
+        <label class="setup-control">STARTING TYRE
+          <select id="tyreSelect" aria-label="Choose tyre compound">
+            <option value="SOFT">Soft · highest grip</option>
+            <option value="MEDIUM">Medium · balanced</option>
+            <option value="HARD">Hard · longest life</option>
+            <option value="INTERMEDIATE">Intermediate · damp / mixed</option>
+            <option value="WET">Full wet · standing water</option>
+          </select>
+        </label>
+      </div>
+      <div class="setup-row">
+        <label class="setup-control">TEAM NAME
+          <input type="text" id="teamNameInput" value="SCUDERIA APEX" maxlength="16">
+        </label>
+        <label class="setup-control">LIVERY COLOR
+          <input type="color" id="liveryColorInput" value="#ff3b35">
+        </label>
+      </div>
+      <div class="setup-row">
+        <label class="setup-control">AI COMPETITIVENESS
+          <span class="range-control">
+            <input id="aiDifficultySlider" type="range" min="0" max="110" step="5" value="55" aria-label="AI competitiveness">
+            <output id="aiDifficultyValue" for="aiDifficultySlider">55</output>
+          </span>
+        </label>
+      </div>
+      <section class="multiplayer-card" aria-label="Online two-player racing">
+        <label>ONLINE GRID · TWO DRIVERS</label>
+        <div class="lobby-fields">
+          <input id="multiplayerName" type="text" maxlength="16" placeholder="Temporary driver name" aria-label="Temporary multiplayer username">
+          <input id="roomCodeInput" type="text" maxlength="6" placeholder="ROOM CODE" aria-label="Room code">
+        </div>
+        <div class="lobby-actions">
+          <button id="createRoomButton" type="button" class="primary">CREATE ROOM · HOST</button>
+          <button id="joinRoomButton" type="button">JOIN ROOM</button>
+        </div>
+        <div id="lobbyDetails" class="hidden">
+          <div class="room-code-row"><div id="roomCodeDisplay" class="room-code"></div><button id="copyRoomCodeButton" type="button" class="hidden">COPY CODE</button></div>
+          <p id="lobbyPlayers" class="lobby-players"></p>
+          <div class="lobby-actions">
+            <button id="readyButton" type="button">CONFIRM DRIVER</button>
+            <button id="hostStartButton" type="button" class="primary" disabled>START BOTH</button>
+            <button id="leaveRoomButton" type="button">LEAVE ROOM</button>
+          </div>
+          <p class="lobby-players host-only-note">Host sets the race and weather. Each driver picks their own team, colour and tyres.</p>
+        </div>
+        <p id="lobbyStatus" class="lobby-status" role="status" aria-live="polite">Share a room code to race together. Both drivers must confirm before the host starts.</p>
+      </section>
+      <div class="leaderboard-card">
+        <label>TIME TRIAL LEADERBOARD (LOCAL)</label>
+        <ul id="leaderboardList" class="leaderboard-list">
+          <li style="color: #7a868f;">No time trial records yet.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+  <div id="footer" class="footer-note"><span>APEX GRID MOTORSPORT · 2026</span><span>ORIGINAL PROCEDURAL WORLD CIRCUITS</span></div>
+
+  <section id="raceUi" class="race-ui" aria-label="Race telemetry">
+    <div class="race-header">
+      <div class="race-meta"><b>MONACO STREET GP</b><span>RACE CONTROL · GREEN FLAG</span></div>
+      <div class="race-position"><strong id="position">P 08</strong><small>POSITION</small><small id="opponentStatus" class="opponent-status">SOLO RACE</small></div>
+    </div>
+    <div class="camera-label" id="cameraLabel">CHASE CAM · C</div>
+    <div class="lap-panel"><label id="lapLabel">LAP</label><strong id="lap">01 / 03</strong><label style="margin-top:7px">LAP TIME</label><strong id="timer">00:00.000</strong><label id="sessionClockLabel" style="display:none;margin-top:7px">SESSION REMAINING</label><strong id="sessionClock" style="display:none">12:00</strong></div>
+    <div class="map-card"><label id="trackMapLabel">MONACO STREET CIRCUIT</label><canvas id="minimap" width="300" height="160"></canvas></div>
+    <div class="pit-status" id="pitStatus">PIT · NOT STOPPED</div>
+    <label class="racing-line-control">LINE
+      <select id="racingLineSelect" aria-label="Racing line assist">
+        <option value="off">Off</option>
+        <option value="corners">Corners</option>
+        <option value="full">Full lap</option>
+      </select>
+    </label>
+    <div id="racingLineStatus" class="racing-line-status">RACING LINE · OFF</div>
+    <div id="safetyCarStatus" class="safety-car-status">SAFETY CAR · STANDBY</div>
+    <label class="pit-tyre-select">PIT FIT
+      <select id="pitTyreSelect" aria-label="Choose compound for next pit stop">
+        <option value="SOFT">Soft</option>
+        <option value="MEDIUM">Medium</option>
+        <option value="HARD">Hard</option>
+        <option value="INTERMEDIATE">Intermediate</option>
+        <option value="WET">Wet</option>
+      </select>
+    </label>
+    <div id="countdown" class="countdown hidden">3</div>
+    <div id="pitPrompt" class="pit-prompt">PIT LANE AVAILABLE · PRESS I</div>
+    <div id="collisionNotice" class="collision-notice">BARRIER CONTACT · SPEED LOST</div>
+    <div class="bottom-hud">
+      <div class="gear"><label>GEAR</label><div id="gear">N</div></div>
+      <div class="speed"><div class="metric"><label>VELOCITY</label><strong id="speed">000</strong><span>KM/H</span></div><div class="rpm-wrap"><div id="rpm" class="rpm-fill"></div></div></div>
+      <div class="telemetry"><label>ENGINE</label><strong id="engine">0.0 <span>×1000 RPM</span></strong><small>CAR · <span id="damage">100%</span></small><small id="tyreStatus">SOFT · 100%</small><small id="tyreTemperature">TYRES · 82° / 88°C</small><small id="gripStatus">GRIP · 100%</small><small id="aeroStatus">AERO · CORNERING</small><small id="ersStatus">ERS BAL · 100%</small><small id="fuelStatus">FUEL · 13.5 KG</small><small id="drs">OVERTAKE · WAIT FOR DETECTION</small></div>
+    </div>
+    <div class="race-help"><b>W / ↑</b> accelerate&nbsp;&nbsp; <b>S / ↓</b> brake, then reverse at a stop<br><b>A / ←</b> left&nbsp; <b>D / →</b> right&nbsp; <b>C</b> cockpit&nbsp; <b>I</b> pit&nbsp; <b>M</b> overtake&nbsp; <b>E</b> ERS&nbsp; <b>L</b> racing line&nbsp; <b>P</b> pause<br>PIT LANE: marked road on the left-side pit straight.</div>
+    <div class="flag"><strong id="flag">● GREEN FLAG</strong><span id="weatherStatus">WEATHER · SUNRISE</span></div>
+    <div id="paused" class="pause-indicator">PAUSED</div>
+  </section>
+  <section id="podium" class="podium-overlay" aria-hidden="true" aria-label="Race finish podium celebration">
+    <div class="podium-confetti"></div>
+    <div class="podium-card">
+      <p>CHEQUERED FLAG · RACE COMPLETE</p>
+      <h2>MONACO PODIUM</h2>
+      <div class="podium-crowd" aria-hidden="true">
+        <span class="podium-person" style="--shirt:#566f8c;--delay:.1s"></span>
+        <span class="podium-person" style="--shirt:#b9a36d;--delay:.45s"></span>
+        <span class="podium-person" style="--shirt:#8b5a56;--delay:.25s"></span>
+        <span class="podium-person" style="--shirt:#527b62;--delay:.6s"></span>
+        <span class="podium-person" style="--shirt:#72727d;--delay:.35s"></span>
+        <span class="podium-person" style="--shirt:#a66d44;--delay:.15s"></span>
+        <span class="podium-person" style="--shirt:#4e7180;--delay:.5s"></span>
+        <span class="podium-person" style="--shirt:#9a8970;--delay:.3s"></span>
+        <span class="podium-person" style="--shirt:#765d86;--delay:.7s"></span>
+      </div>
+      <div class="podium-stage" aria-hidden="true">
+        <div class="podium-step second"><b>2</b><span>RUNNER UP</span></div>
+        <div class="podium-step winner"><b>1</b><span>APEX GRID</span></div>
+        <div class="podium-step third"><b>3</b><span>THIRD PLACE</span></div>
+      </div>
+    </div>
+  </section>
+  <script type="module" src="./src/main.js?v=incident-control-7"></script>
+</body>
+</html>
